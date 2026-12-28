@@ -82,6 +82,9 @@ for (const [name, pkg] of apps) {
 const a = document.createElement('a');
 a.textContent = name;
 a.href = pkg.startsWith('https:') ? pkg : 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + pkg + ';end';
+if (!pkg.startsWith('https:')) a.onclick = e => {
+if (window.fully && fully.startApplication) { e.preventDefault(); fully.startApplication(pkg); }
+};
 d.append(a);
 }
 s.append(h, d); m.append(s);
