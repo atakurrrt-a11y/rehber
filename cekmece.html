@@ -75,6 +75,12 @@ const GROUPS = [
 ]]
 ];
 const m = document.getElementById('m');
+if (!window.fully) {
+const p = document.createElement('p');
+p.textContent = 'JavaScript Interface kapalı: Advanced Web Settings içinden aç, sonra sayfayı yenile.';
+p.style.cssText = 'margin:8px 0;padding:10px;border:2px solid;border-radius:8px;font-weight:700';
+m.append(p);
+}
 for (const [title, apps] of GROUPS) {
 const s = document.createElement('section'), h = document.createElement('h2'), d = document.createElement('div');
 h.textContent = title;
