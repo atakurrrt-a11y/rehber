@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rehber</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6cb2e,#17150d);--ink:light-dark(#17150d,#f6cb2e);--soft:light-dark(#574806,#c3a955);--line:light-dark(#17150d40,#f6cb2e38);--box:light-dark(#fffbea,#2a2616);--boxink:light-dark(#17150d,#fff3c4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Roboto,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 12px 8px}
+header>div,main{max-width:700px;margin:auto}
+.field{position:relative}
+input{width:100%;height:48px;padding:0 50px 0 14px;border:2px solid var(--ink);border-radius:6px;background:var(--box);color:var(--boxink);font:inherit;font-size:19px}
+input::placeholder{color:var(--boxink);opacity:.6}
+.field button{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--boxink);font-size:26px}
+:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+main{padding:0 12px 12px}
+h2{margin:8px 0 4px;font-size:15px;line-height:20px}
+section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+section:last-child>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+a{display:flex;flex-direction:column;justify-content:center;height:50px;padding:0 8px;border:1.5px solid var(--line);border-radius:6px;color:inherit;text-decoration:none;line-height:1.2;white-space:nowrap;overflow:hidden}
+b{font-size:15px}
+small{font-size:13px;color:var(--soft)}
+a:active,.typed .find{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a:active small,.typed .find small{color:var(--bg)}
+</style>
+</head>
+<body>
+<header><div>
+<div class="field">
+<input id="q" type="text" placeholder="Kelime yaz, siteye dokun" aria-label="Kelime" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
+<button id="x" type="button" aria-label="Temizle" hidden>×</button>
+</div>
+</div></header>
+<main id="m"></main>
+<script>
+{
+// Yeni site eklemek için: ['Ad', 'açıklama', 'ana adres', 'arama adresi (kelimenin yerine %s), yoksa boş bırak']
+const GROUPS = [
+['Türkçe', 'tr', [
+['TDK', 'sözlük', 'https://sozluk.gov.tr/', 'https://sozluk.gov.tr/kelime/%s'],
+['Kubbealtı', 'örnekli sözlük', 'https://lugatim.com/', 'https://lugatim.com/s/%s'],
+['Nişanyan', 'köken', 'https://www.nisanyansozluk.com/', 'https://www.nisanyansozluk.com/kelime/%s'],
+['Eş Anlamlısı', 'eş anlam', 'https://esanlamlisi.net/', 'https://esanlamlisi.net/es-anlamli/%s/'],
+['Kamus', 'eski sözlük', 'https://kamus.yek.gov.tr/'],
+['Türküler', 'söz', 'https://www.turkuler.com/'],
+['Repertükül', 'türkü, nota', 'https://www.repertukul.com/'],
+['Antoloji', 'şiir', 'https://www.antoloji.com/']
+]],
+['İngilizce', 'en', [
+['RhymeZone', 'kafiye', 'https://www.rhymezone.com/', 'https://www.rhymezone.com/r/rhyme.cgi?Word=%s&typeofrhyme=perfect'],
+['AZRhymes', 'kafiye', 'https://www.azrhymes.com/'],
+['Related', 'çağrışım', 'https://relatedwords.org/', 'https://relatedwords.org/relatedto/%s'],
+['Thesaurus', 'eş anlam', 'https://www.thesaurus.com/', 'https://www.thesaurus.com/browse/%s'],
+['OneLook', 'sözlük tarama', 'https://www.onelook.com/', 'https://www.onelook.com/?w=%s'],
+['Webster', 'sözlük', 'https://www.merriam-webster.com/', 'https://www.merriam-webster.com/dictionary/%s'],
+['Wordnik', 'sözlük, örnek', 'https://www.wordnik.com/', 'https://www.wordnik.com/words/%s'],
+['Wiktionary', 'sözlük', 'https://en.wiktionary.org/', 'https://en.wiktionary.org/wiki/%s'],
+['Etymonline', 'köken', 'https://www.etymonline.com/', 'https://www.etymonline.com/search?q=%s'],
+['Green\'s Slang', 'argo', 'https://greensdictofslang.com/', 'https://greensdictofslang.com/search/basic?q=%s'],
+['Ngram', 'yıllara göre', 'https://books.google.com/ngrams/', 'https://books.google.com/ngrams/graph?content=%s'],
+['Phrases', 'deyimler', 'https://www.phrases.org.uk/'],
+['Obj. Writing', 'günün sözü', 'https://objectwriting.com/']
+]],
+['Gitar ve kulak', 'en', [
+['Fretboard', 'notalar', 'https://atakurrrt-a11y.github.io/fretboard-trainer/'],
+['Beato', 'kulak', 'https://beatoeartraining.com/'],
+['Oolimo', 'akor', 'https://www.oolimo.com/'],
+['Scales', 'gam, akor', 'https://www.scales-chords.com/']
+]]
+];
+const m = document.getElementById('m'), q = document.getElementById('q'), x = document.getElementById('x');
+const links = [];
+for (const [title, lang, sites] of GROUPS) {
+const s = document.createElement('section'), h = document.createElement('h2'), d = document.createElement('div');
+h.textContent = title;
+for (const [name, desc, home, find] of sites) {
+const a = document.createElement('a'), b = document.createElement('b'), t = document.createElement('small');
+b.textContent = name; t.textContent = desc; a.href = home;
+if (find) a.className = 'find';
+a.append(b, t); d.append(a);
+links.push({a, t, desc, home, find, lang});
+}
+s.append(h, d); m.append(s);
+}
+const save = v => { try { sessionStorage.setItem('kelime', v); } catch {} };
+function update() {
+const w = q.value.trim().replace(/\s+/g, ' ');
+document.body.classList.toggle('typed', !!w);
+x.hidden = !q.value;
+for (const l of links) {
+const on = w && l.find, k = w.toLocaleLowerCase(l.lang);
+l.a.href = on ? l.find.replace('%s', () => encodeURIComponent(k)) : l.home;
+}
+save(q.value);
+}
+q.addEventListener('input', update);
+q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
+x.addEventListener('click', () => { q.value = ''; update(); q.focus(); });
+try { q.value = sessionStorage.getItem('kelime') || ''; } catch {}
+addEventListener('pageshow', update);
+update();
+}
+</script>
+</body>
+</html>
