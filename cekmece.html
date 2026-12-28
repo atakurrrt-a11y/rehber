@@ -11,8 +11,8 @@
 body{margin:0;background:#17150d;color:#f6cb2e;font:16px/1.3 Roboto,system-ui,sans-serif}
 main{max-width:700px;margin:auto;padding:4px 12px 12px}
 h2{margin:8px 0 4px;font-size:15px}
-section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-a{display:flex;align-items:center;justify-content:center;height:48px;padding:0 6px;background:#f6cb2e;color:#17150d;border-radius:8px;font-weight:700;text-align:center;text-decoration:none;line-height:1.15}
+section>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+a{display:flex;align-items:center;justify-content:center;height:46px;padding:0 3px;font-size:13.5px;background:#f6cb2e;color:#17150d;border-radius:8px;font-weight:700;text-align:center;text-decoration:none;line-height:1.15}
 a:active{background:#fff3c4}
 </style>
 </head>
@@ -20,7 +20,7 @@ a:active{background:#fff3c4}
 <main id="m"></main>
 <script>
 {
-// Yeni uygulama eklemek için: ['Ad', 'paket adı']
+// Yeni uygulama eklemek için: ['Ad', 'paket adı ya da https adresi']
 const GROUPS = [
 ['Alışveriş', [
 ['Trendyol', 'trendyol.com'],
@@ -30,34 +30,47 @@ const GROUPS = [
 ['Amazon', 'com.amazon.mShop.android.shopping'],
 ['Nadir Kitap', 'nadirkitap.com'],
 ['Etsy', 'com.etsy.android'],
+['PttAVM', 'com.pttem.epttavm'],
+['Koçtaş', 'net.btpro.client.koctas'],
 ['Çiçeksepeti', 'com.ciceksepeti.ciceksepeti'],
 ['Akakçe', 'com.akakce.akakce'],
 ['Sahibinden', 'com.sahibinden'],
 ['letgo', 'com.abtnprojects.ambatana']
 ]],
-['Yemek', [
+['Yemek ve etkinlik', [
 ['Trendyol Go', 'com.trendyol.go'],
 ['Getir', 'com.getir'],
-['Caffè Nero', 'com.yoyowallet.caffenero']
+['Caffè Nero', 'com.yoyowallet.caffenero'],
+['Letterboxd', 'com.letterboxd.letterboxd'],
+['Biletinial', 'com.DijitalSahne.Biletinial'],
+['Passo', 'com.aktifbank.passo'],
+['Biletix', 'com.biletix.ticketmaster']
 ]],
 ['Yol', [
 ['Obilet', 'com.obilet.androidside'],
 ['İDO', 'net.btpro.client.ido'],
+['BUDO', 'com.serim.burulas'],
 ['Airbnb', 'com.airbnb.android'],
 ['Uber', 'com.ubercab'],
 ['BiTaksi', 'com.bitaksi.musteri'],
 ['Martı', 'com.martitech.marti'],
 ['Moovit', 'com.tranzmate'],
+['BursaKart', 'com.bursakart.burulas'],
+['İstanbulkart', 'com.belbim.istanbulkart'],
+['HGS', 'https://hgsmusteri.ptt.gov.tr/'],
 ['Kaza Tutanağı', 'com.tutanak']
 ]],
 ['Diğer', [
 ['e-Devlet', 'tr.gov.turkiye.edevlet.kapisi'],
 ['e-Nabız', 'tr.gov.saglik.enabiz'],
+['MHRS', 'tr.gov.saglik.MHRSMOBIL'],
+['Aksigorta', 'com.aksigorta.next'],
 ['Steam Guard', 'com.valvesoftware.android.steam.community'],
-['Letterboxd', 'com.letterboxd.letterboxd'],
 ['Proton Mail', 'ch.protonmail.android'],
+['Google Meet', 'com.google.android.apps.tachyon'],
 ['CamScanner', 'com.intsig.camscanner'],
-['Xiaomi Home', 'com.xiaomi.smarthome']
+['Xiaomi Home', 'com.xiaomi.smarthome'],
+['Realme Link', 'com.realme.link']
 ]]
 ];
 const m = document.getElementById('m');
@@ -67,7 +80,7 @@ h.textContent = title;
 for (const [name, pkg] of apps) {
 const a = document.createElement('a');
 a.textContent = name;
-a.href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + pkg + ';end';
+a.href = pkg.startsWith('https:') ? pkg : 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + pkg + ';end';
 d.append(a);
 }
 s.append(h, d); m.append(s);
